@@ -5,6 +5,7 @@ import json
 import _thread
 import re
 from os import path, makedirs
+from urllib.parse import urlparse
 
 _server_instance = None
 _server_stopping = False
@@ -18,6 +19,11 @@ def sanitize_filename(name):
 
 def extract_problem_id(data):
     url = data.get("url", "")
+    name = data.get("name", "")
+    hostname = (urlparse(url).hostname or "").lower()
+    if hostname != "codeforces.com" and not hostname.endswith(".codeforces.com"):
+        return sanitize_filename(name)
+
     contest_id = ""
     for pattern in [r'/contest/(\d+)', r'/gym/(\d+)', r'/problemset/problem/(\d+)/']:
         m = re.search(pattern, url)
@@ -31,7 +37,6 @@ def extract_problem_id(data):
         if m:
             return m.group(1)
 
-    name = data.get("name", "")
     m = re.match(r'^(\d+[A-Za-z]?)', name)
     if m:
         return m.group(1)
