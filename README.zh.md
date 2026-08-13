@@ -162,7 +162,7 @@ int main() {
 
 3. **点击 Competitive Companion 扩展图标**
    - 插件会自动：
-     - 在目录下创建 `题目ID.cpp`（如 `4A.cpp`）
+     - 在目录下创建 `题目ID.cpp`（如 Codeforces 的 `4A.cpp`、洛谷的 `P1000.cpp`）
      - 若配置了模板，用它填充；否则创建空白文件
      - 将题目样例保存到 `TESTCASE/题目ID.cpp__tests`
      - 在 Sublime 中打开这个文件

@@ -21,6 +21,24 @@ def extract_problem_id(data):
     url = data.get("url", "")
     name = data.get("name", "")
     hostname = (urlparse(url).hostname or "").lower()
+
+    if hostname == "luogu.com.cn" or hostname.endswith(".luogu.com.cn"):
+        # Normal problem pages use /problem/P1000. Contest problem URLs also
+        # contain the same segment, for example /contest/123/problem/P1000.
+        m = re.search(r'/problem/(?:solution/)?([^/?#]+)', url, re.IGNORECASE)
+        if m:
+            prob_id = m.group(1)
+            if prob_id.lower() != "solution":
+                return sanitize_filename(prob_id)
+
+        # Problem names normally start with an ID such as P1000 or CF4A, so
+        # retain short naming if the URL format changes.
+        m = re.match(r'^([A-Za-z]+[A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)', name)
+        if m:
+            return sanitize_filename(m.group(1))
+
+        return sanitize_filename(name)
+
     if hostname != "codeforces.com" and not hostname.endswith(".codeforces.com"):
         return sanitize_filename(name)
 
